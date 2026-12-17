@@ -1,0 +1,10 @@
+services:
+  dropsignal:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - dropsignal_runtime:/app/runtime
+    restart: unless-stopped
+volumes:
+  dropsignal_runtime:

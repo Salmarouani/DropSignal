@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DropSignal · Farm intelligence</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#overview" aria-label="DropSignal home"><span class="mark">◈</span><span>drop<span class="brand-accent">signal.</span><small>FARM INTELLIGENCE</small></span></a>
+  <div class="workspace-label">WORKSPACE</div>
+  <div class="farm-indicator"><span class="farm-icon">⌂</span><div><strong>Atlas Demo Farm</strong><small>4 irrigation zones</small></div></div>
+  <nav aria-label="Navigation">
+    <button data-page="overview" class="nav active"><span>▦</span> Overview</button>
+    <button data-page="incidents" class="nav"><span>◉</span> Incident log <b id="navAlerts" class="count">0</b></button>
+    <button data-page="model" class="nav"><span>◫</span> Model lab</button>
+    <button data-page="guide" class="nav"><span>↗</span> Data & architecture</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="side-note"><span class="dot"></span> Demo environment<p>Virtual sensors · No hardware connected</p></div><a class="doc-link" href="/docs" target="_blank" rel="noopener">API documentation ↗</a></div>
+</aside>
+<main>
+  <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="pageName">Overview</strong></div><div class="top-right"><span class="status" id="connection"><i></i> Connecting</span><span id="clock">—</span><span class="avatar" title="Demo workspace">DS</span></div></header>
+  <div id="error" role="alert" class="error hidden"></div>
+  <div id="overview" class="page">
+    <header class="page-header"><div><div class="overline">IRRIGATION MONITORING</div><h1>Farm overview</h1><p>Diagnose water loss, locate faults and estimate the value of acting early.</p></div><div class="header-actions"><button id="jumpScenario" class="secondary">Test a fault</button><button id="download" class="secondary">↓ Export readings</button><button id="play" class="primary">▶ Run simulation</button></div></header>
+    <div class="metrics">
+      <article class="metric"><div class="metric-label">Water flow <span class="metric-icon">≈</span></div><div class="metric-value"><span id="totalFlow">—</span><small> L/min</small></div><div class="metric-sub">Across four irrigation zones</div></article>
+      <article class="metric"><div class="metric-label">Estimated avoidable flow <span class="metric-icon warning">↗</span></div><div class="metric-value"><span id="excessFlow">—</span><small> L/min</small></div><div class="metric-sub" id="excessSubtitle">Predicted excess flow</div></article>
+      <article class="metric"><div class="metric-label">Active diagnoses <span class="metric-icon warning">!</span></div><div class="metric-value"><span id="activeAlerts">—</span><small> / 4 zones</small></div><div class="metric-sub" id="healthLine">Waiting for telemetry</div></article>
+      <article class="metric"><div class="metric-label">Potential daily water savings <span class="metric-icon">▼</span></div><div class="metric-value"><span id="dailyLoss">—</span><small> m³</small></div><div class="metric-sub" id="dailyLabel">At 8 operating hours/day</div></article>
+    </div>
+    <div class="overview-grid">
+      <article class="panel farm-panel"><div class="panel-heading"><div><h2>Irrigation network</h2><p>Atlas Demo Farm · 2.3 ha · Schematic</p></div><span class="pill"><i class="dot"></i> Virtual telemetry</span></div>
+        <div class="farm-map"><canvas id="farmCanvas" width="1000" height="640" role="img" aria-label="Farm irrigation diagram showing reservoir, pump, filter, main trunk, branch sensors and crop zones A to D. Click a zone to see sensor readings."></canvas></div>
+        <div class="map-footer"><div class="legend"><span><i class="legend-dot normal"></i> Normal</span><span><i class="legend-dot issue"></i> Attention</span><span><i class="legend-dot unknown"></i> Uncertain</span></div><span>Click a zone to inspect</span></div>
+        <div class="zone-selector" id="zoneSelector" aria-label="Select irrigation zone"></div>
+      </article>
+      <article class="panel details-panel"><div class="panel-heading"><div><h2>Zone diagnostics</h2><p>Machine learning inference</p></div><span class="zone-tag" id="detailZone">Zone B</span></div>
+        <div id="diagnosis" class="diagnosis neutral"><span class="diag-dot"></span><div><small>AI DIAGNOSIS</small><h3>Loading telemetry</h3></div></div>
+        <div class="sensor-grid" id="sensorGrid"></div>
+        <div class="section-label">MODEL EVIDENCE</div><ul class="evidence" id="evidence"></ul>
+        <div class="recommendation"><strong>Recommended action</strong><p id="action">Waiting for diagnosis.</p></div>
+        <button id="repair" class="secondary full" disabled>Simulate intervention in selected zone</button>
+        <p class="fine">Confidence is a model score, not a verified probability of a real fault.</p>
+      </article>
+    </div>
+    <div class="lower-grid">
+      <article class="panel chart-panel"><div class="panel-heading"><div><h2>Water flow history</h2><p>Last 48 virtual readings · 5 minutes per step</p></div><select id="chartScope" aria-label="Chart scope"><option value="total">Whole farm</option><option value="A">Zone A</option><option value="B">Zone B</option><option value="C">Zone C</option><option value="D">Zone D</option></select></div>
+        <div class="legend graph-legend"><span><i class="line actual"></i> Actual flow</span><span><i class="line planned"></i> Scheduled flow</span></div><div class="chart"><canvas id="chartCanvas" width="800" height="270" role="img" aria-label="Line chart of measured and scheduled water flow over time"></canvas></div>
+      </article>
+      <article class="panel intervention"><div class="panel-heading"><div><h2>What-if analysis</h2><p>Estimated impact of immediate intervention</p></div><span class="metric-icon">↗</span></div>
+        <label for="days">Delay before intervention <strong id="daysVal">7 days</strong></label><input type="range" id="days" min="1" max="30" value="7">
+        <div class="form-row"><label for="hours">Operating hours/day<input type="number" id="hours" min="0" max="24" step=".5" value="8"></label><label for="tariff">Water tariff (MAD/m³)<input type="number" id="tariff" min="0" max="1000" step=".1" value="6"></label></div>
+        <div class="saving-box"><div><small>Potential avoidable waste</small><strong><span id="saving">—</span> <small>m³</small></strong></div><div><small>Potential water cost</small><strong><span id="money">—</span> <small>MAD</small></strong></div></div>
+        <div id="priorityList" class="priority-list"></div><p class="fine">Projection = estimated excess flow × operating minutes × delay. Assumes a constant fault and complete prevention after intervention; excludes repair cost.</p>
+      </article>
+    </div>
+    <article class="panel scenario" id="scenarioPanel"><div class="panel-heading"><div><h2>Scenario simulator</h2><p>Inject a virtual fault, then observe what the independent ML model detects.</p></div><span class="pill">Test controls</span></div>
+      <div class="scenario-controls"><label>Fault zone<select id="scenarioZone"><option>A</option><option selected>B</option><option>C</option><option>D</option></select></label><label>Fault type<select id="faultType"><option value="leak">Pipe leakage</option><option value="blockage">Restricted flow</option><option value="stuck_valve">Stuck-open valve</option><option value="overwatering">Excess irrigation</option></select></label><label>Fault severity <strong id="severityVal">65%</strong><input type="range" id="severity" min="8" max="95" value="65"></label><button id="inject" class="primary">Inject fault</button><button id="step" class="secondary">+ 5 min</button><button id="reset" class="secondary">Reset demo</button></div>
+      <div id="scenarioTruth" class="scenario-truth">No injected faults. Select a scenario to test the detection model.</div>
+    </article>
+  </div>
+  <div id="incidents" class="page hidden"><header class="page-header"><div><div class="overline">DIAGNOSIS HISTORY</div><h1>Incident log</h1><p>Model state changes recorded by the Python backend.</p></div><button class="secondary" id="exportIncidents">↓ Export telemetry</button></header><div id="incidentSummary" class="metrics incident-metrics"></div><article class="panel"><div class="panel-heading"><div><h2>Recent alerts & recoveries</h2><p>Most recent 40 changes · Virtual timestamps</p></div></div><div id="incidentList"></div></article></div>
+  <div id="model" class="page hidden"><header class="page-header"><div><div class="overline">ML EVALUATION</div><h1>Model lab</h1><p>Reproducible evaluation on held-out synthetic episodes.</p></div><a class="secondary button-link" href="/api/model" target="_blank" rel="noopener">View metrics JSON ↗</a></header><div id="modelMetrics" class="metrics"></div><div class="lower-grid"><article class="panel"><div class="panel-heading"><div><h2>Confusion matrix</h2><p>Observed label vs raw classifier prediction</p></div></div><div id="confusion"></div></article><article class="panel"><div class="panel-heading"><div><h2>Feature importance</h2><p>Random Forest impurity importance (global)</p></div></div><div id="features"></div></article></div><article class="panel"><div class="panel-heading"><div><h2>Evaluation methodology</h2><p id="provenance"></p></div></div><div id="modelInfo" class="lab-text"></div></article></div>
+  <div id="guide" class="page hidden"><header class="page-header"><div><div class="overline">SYSTEM DESIGN</div><h1>Data & architecture</h1><p>From a virtual irrigation network to action-oriented decision support.</p></div><a class="secondary button-link" href="/docs" target="_blank" rel="noopener">Open API explorer ↗</a></header>
+    <article class="panel"><div class="panel-heading"><div><h2>Service architecture</h2><p>Python-first, offline-capable, single-server MVP</p></div></div><div class="arch-flow">
+      <div><b>01 · Farm simulator / sensor API</b><span>Schedule, flow, pressure, valve state, moisture</span></div><i>↓</i><div><b>02 · FastAPI validation</b><span>Unit-checked telemetry, no injected fault in inference</span></div><i>↓</i><div><b>03 · Feature engineering + ML</b><span>Random Forest diagnosis + Isolation Forest anomaly score</span></div><i>↓</i><div><b>04 · SQLite + intervention calculator</b><span>Persist readings, predictions and alert transitions</span></div><i>↓</i><div><b>05 · Browser dashboard</b><span>Network topology, diagnosis, history and what-if analysis</span></div></div></article>
+    <article class="panel sources"><div class="panel-heading"><div><h2>Data strategy</h2><p>Current training: simulated fault telemetry, with historical NASA POWER temperature context.</p></div></div>
+    <div class="source-card"><div><b>Measured agricultural field data</b><p>KU Leuven Flanders data (2021–2023): real soil moisture, irrigation profiles, crop and weather measurements. Useful for calibration; not a pipe-fault label source.</p></div><a href="https://doi.org/10.48804/FQAAAM" target="_blank" rel="noopener">Dataset ↗</a></div>
+    <div class="source-card"><div><b>Experimental water-pipe measurements</b><p>Mendeley Leak Testbed: physically induced leaks and no-leak signals; dynamic pressure and acoustic/acceleration sensors. Requires feature adaptation, not a direct match to farm telemetry.</p></div><a href="https://doi.org/10.17632/xw44wv2g88.2" target="_blank" rel="noopener">Dataset ↗</a></div>
+    <div class="source-card"><div><b>Realistic hydraulic benchmark</b><p>BattLeDIM L-Town: simulated flow and pressure based on a real distribution network. Useful for benchmarking transfer, not real agricultural fault measurements.</p></div><a href="https://battledim.ucy.ac.cy/?page_id=33" target="_blank" rel="noopener">Dataset ↗</a></div>
+    <div class="source-card"><div><b>Historical meteorology</b><p>NASA POWER based on satellite/reanalysis products. 366 daily temperature and precipitation records (2024, 31.6° N / 7.1° W) are bundled. Temperature contextualizes training; precipitation is retained for future work. No leak labels.</p></div><a href="https://power.larc.nasa.gov/docs/services/api/temporal/daily/" target="_blank" rel="noopener">API ↗</a></div>
+    <p class="fine">To train on a compatible labeled dataset, use the included CLI and data contract. Retraining and field validation are essential before real deployment.</p></article>
+  </div>
+  <footer>DropSignal · Hackathon prototype · Simulated farm, not connected to field equipment</footer>
+</main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

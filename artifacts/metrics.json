@@ -1,0 +1,117 @@
+{
+  "provenance": "Synthetic hydraulic/valve/moisture telemetry and fault labels; historical temperature context from weather_context.csv (NASA POWER, 2024, 31.6 N / 7.1 W; satellite/reanalysis product).",
+  "rows": 28800,
+  "episodes": 600,
+  "train_rows": 21600,
+  "test_rows": 7200,
+  "train_episodes": 450,
+  "test_episodes": 150,
+  "seed": 42,
+  "accuracy": 0.9975,
+  "balanced_accuracy": 0.9988205694648993,
+  "macro_f1": 0.9937575896073932,
+  "baseline_macro_f1": 0.35615392286760417,
+  "anomaly_binary_f1": 0.649272882805817,
+  "labels": [
+    "normal",
+    "leak",
+    "blockage",
+    "stuck_valve",
+    "overwatering"
+  ],
+  "confusion_matrix": [
+    [
+      5803,
+      3,
+      14,
+      0,
+      0
+    ],
+    [
+      1,
+      335,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      288,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      348,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      408
+    ]
+  ],
+  "per_class": {
+    "normal": {
+      "precision": 0.9998277050310131,
+      "recall": 0.9970790378006873,
+      "f1-score": 0.9984514796971783,
+      "support": 5820.0
+    },
+    "leak": {
+      "precision": 0.9911242603550295,
+      "recall": 0.9970238095238095,
+      "f1-score": 0.9940652818991098,
+      "support": 336.0
+    },
+    "blockage": {
+      "precision": 0.9536423841059603,
+      "recall": 1.0,
+      "f1-score": 0.976271186440678,
+      "support": 288.0
+    },
+    "stuck_valve": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 348.0
+    },
+    "overwatering": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 408.0
+    },
+    "accuracy": 0.9975,
+    "macro avg": {
+      "precision": 0.9889188698984006,
+      "recall": 0.9988205694648993,
+      "f1-score": 0.9937575896073932,
+      "support": 7200.0
+    },
+    "weighted avg": {
+      "precision": 0.9975922224142086,
+      "recall": 0.9975,
+      "f1-score": 0.9975221733681382,
+      "support": 7200.0
+    }
+  },
+  "feature_importance": {
+    "flow_residual": 0.30564817717002835,
+    "planned_ratio": 0.18403998401302568,
+    "flow_ratio": 0.15073211668982328,
+    "valve_error": 0.11359418082582895,
+    "pressure_loss": 0.09316755891596987,
+    "valve_command": 0.07028511433142795,
+    "valve_feedback": 0.039608716435338885,
+    "moisture_delta": 0.02488667063132801,
+    "pressure_bar": 0.014255953189164365,
+    "temperature_c": 0.0037815277980646793
+  },
+  "evaluation": "Holdout by full episode; scores are raw classifier output before uncertainty policy."
+}
